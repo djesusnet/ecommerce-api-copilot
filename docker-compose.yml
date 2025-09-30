@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  ravendb:
+    image: ravendb/ravendb:latest
+    container_name: ravendb
+    ports:
+      - "8080:8080"
+      - "38888:38888"
+    environment:
+      - RAVEN_ARGS="--Setup.Mode=None"
+      - RAVEN_Setup_Mode=None
+    volumes:
+      - ravendb_data:/opt/RavenDB/Server/RavenData
+    networks:
+      - ecommerce-network
+
+  ecommerce-api:
+    build: .
+    container_name: ecommerce-api
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RavenDB__Urls__0=http://ravendb:8080
+      - RavenDB__DatabaseName=EcommerceDB
+    depends_on:
+      - ravendb
+    networks:
+      - ecommerce-network
+
+volumes:
+  ravendb_data:
+
+networks:
+  ecommerce-network:
+    driver: bridge
